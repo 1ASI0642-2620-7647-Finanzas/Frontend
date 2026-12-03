@@ -274,6 +274,7 @@ interface LineaEdicion {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      container-type: inline-size;
     }
     .linea {
       display: grid;
@@ -286,13 +287,34 @@ interface LineaEdicion {
     .linea:has(.cuotas) {
       grid-template-columns: minmax(150px, 1fr) 110px 170px 130px auto auto;
     }
-    @media (max-width: 760px) {
+    /* Según el ancho disponible en la tarjeta (no el de la ventana): primero el nombre pasa a su propia fila
+       y, si aún no cabe, los campos van en dos columnas. */
+    @container (max-width: 760px) {
       .linea,
       .linea:has(.cuotas) {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 110px minmax(0, 170px) minmax(0, 130px) 1fr auto;
       }
       .nombre-linea {
         grid-column: 1 / -1;
+      }
+      .subtotal {
+        grid-column: 4;
+      }
+      .linea button {
+        grid-column: 5;
+      }
+    }
+    @container (max-width: 560px) {
+      .linea,
+      .linea:has(.cuotas) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .subtotal {
+        grid-column: auto;
+      }
+      .linea button {
+        grid-column: 2;
+        justify-self: end;
       }
     }
     .nombre-linea span {

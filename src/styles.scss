@@ -323,8 +323,9 @@ mat-form-field {
   width: 100%;
 }
 
-/* Que la etiqueta flotante del primer campo no quede recortada bajo el título del diálogo */
-.mat-mdc-dialog-container .mat-mdc-dialog-title + .mat-mdc-dialog-content {
+/* Que la etiqueta flotante del primer campo no quede recortada bajo el título del diálogo.
+   La clase .mdc-dialog__content da prioridad sobre la regla de Material, que pone padding-top: 0. */
+.mat-mdc-dialog-container .mat-mdc-dialog-title + .mat-mdc-dialog-content.mdc-dialog__content {
   padding-top: 12px;
 }
 
