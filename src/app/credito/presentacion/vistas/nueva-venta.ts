@@ -18,7 +18,7 @@ import { MonedaPipe, formatearMoneda } from '../../../compartido/infraestructura
 import { AyudaCampo } from '../../../compartido/presentacion/componentes/ayuda-campo';
 import { confirmar } from '../../../compartido/presentacion/componentes/confirmar-dialogo';
 import { ImagenFallback } from '../../../compartido/presentacion/componentes/imagen-fallback';
-import { DeudaCliente, Modalidad, Venta } from '../../dominio/modelo/credito.entidad';
+import { DeudaCliente, Modalidad, Venta, interesesPagandoATiempo } from '../../dominio/modelo/credito.entidad';
 import { CreditoApi } from '../../infraestructura/credito-api';
 import { DetalleObligacion } from '../componentes/detalle-obligacion';
 
@@ -176,9 +176,22 @@ interface LineaEdicion {
           @if (previa(); as v) {
             <section class="tarjeta">
               <h2>Plan de pagos</h2>
-              <div class="aviso-ok">
-                Total de la venta: {{ v.total | moneda: v.moneda }}
-                @if (v.tipoCambioAplicado) { (tipo de cambio {{ v.tipoCambioAplicado }}) }
+              <div class="aviso-ok resumen-plan">
+                <div>
+                  <span>
+                    Total de la venta
+                    @if (v.tipoCambioAplicado) { (tipo de cambio {{ v.tipoCambioAplicado }}) }
+                  </span>
+                  <strong>{{ v.total | moneda: v.moneda }}</strong>
+                </div>
+                @if (interesesPrevia() > 0) {
+                  <div><span>Intereses</span><strong>{{ interesesPrevia() | moneda: v.moneda }}</strong></div>
+                  <div class="final">
+                    <span>Total real a pagar</span>
+                    <strong>{{ v.total + interesesPrevia() | moneda: v.moneda }}</strong>
+                  </div>
+                  <small>Si paga a tiempo. Un atraso suma mora e interés compensatorio.</small>
+                }
               </div>
               <div class="planes">
                 @for (o of v.obligaciones ?? []; track $index) { <app-detalle-obligacion [obligacion]="o" /> }
@@ -349,6 +362,25 @@ interface LineaEdicion {
       margin-top: 14px;
       justify-content: flex-end;
     }
+    .resumen-plan {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .resumen-plan div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .resumen-plan .final {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .resumen-plan small {
+      text-transform: none;
+      font-weight: 400;
+    }
     .planes {
       display: flex;
       flex-direction: column;
@@ -374,6 +406,7 @@ export class NuevaVenta {
   protected readonly lineas = signal<LineaEdicion[]>([]);
   protected readonly busqueda = signal('');
   protected readonly previa = signal<Venta | null>(null);
+  protected readonly interesesPrevia = computed(() => interesesPagandoATiempo(this.previa()?.obligaciones ?? []));
   protected readonly error = signal<string | null>(null);
   protected readonly errorCarga = signal<string | null>(null);
   protected readonly calculando = signal(false);
