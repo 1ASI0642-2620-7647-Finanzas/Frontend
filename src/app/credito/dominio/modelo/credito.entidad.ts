@@ -110,6 +110,20 @@ export interface ResumenCondonacion {
   montoCondonado: number;
 }
 
+/** Intereses que se suman al precio si cada deuda se paga a tiempo (sin mora). Suma en céntimos. */
+export function interesesPagandoATiempo(obligaciones: Obligacion[]): number {
+  const centimos = (monto: number) => Math.round(monto * 100);
+  const total = obligaciones.reduce(
+    (suma, o) =>
+      suma +
+      (o.modalidad === 'CUOTAS'
+        ? o.cuotas.reduce((s, c) => s + centimos(c.cuota), 0) - centimos(o.capital)
+        : centimos(o.interesCompensatorio)),
+    0,
+  );
+  return total / 100;
+}
+
 export const ETIQUETA_MODALIDAD: Record<Modalidad, string> = {
   CONTADO: 'Al contado',
   FIN_DE_MES: 'A fin de mes',
